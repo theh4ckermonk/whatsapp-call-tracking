@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WhatsApp Forensic Analyzer</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" style="width: 35px; height: 35px;" />
+          <span><strong>WhatsApp Forensic</strong><small>ANALYZER V1.0</small></span>
+        </div>
+        <p class="section-label">OVERVIEW</p>
+        <nav>
+          <button class="nav-item active" data-view="voip"><span>◉</span> VoIP Analysis</button>
+        </nav>
+        <div class="sidebar-foot">🔒 For Lawful Forensic Use Only<br /><span>Evidence handled in read-only mode</span></div>
+      </aside>
+
+      <main class="main-content">
+        <header><div class="title"><span>♧</span> VoIP Network Forensics</div><p>Capture, analyze, and export VoIP traffic metadata for forensic investigation</p></header>
+        <div class="notice">⚖ IP geolocation identifies approximate network infrastructure, not a person’s GPS position. This tool is for authorized forensic analysis only.</div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="capture">◉&nbsp; Capture</button>
+          <button class="tab" data-tab="sessions">▦&nbsp; Sessions</button>
+          <button class="tab" data-tab="timeline">▥&nbsp; Timeline</button>
+          <button class="tab" data-tab="map">⌖&nbsp; Map</button>
+          <button class="tab" data-tab="export">⇩&nbsp; Export &amp; History</button>
+        </div>
+        <div id="message"></div>
+        <section id="capture-panel" class="panel">
+          <div id="capture-cards" class="capture-grid">
+            <article class="card">
+              <div class="card-heading"><span class="icon teal">◉</span><div><h2>Live Capture</h2><p>Capture STUN/UDP traffic in real time</p></div></div>
+              <p class="description">Sniffs network packets on the authorized local interface. Requires Administrator privileges and Npcap.</p>
+              <button class="button primary" data-action="start-voip">◉&nbsp; Start Live Capture</button>
+            </article>
+            <article class="card focus-card">
+              <div class="card-heading"><span class="icon green">◌</span><div><h2>WhatsApp Web Monitor</h2><p>For the authorized local browser session</p></div></div>
+              <p class="description">Records encrypted connection metadata from this computer to WhatsApp Web: time, endpoint, port, and bytes. It never reads messages, contacts, account data, or presence.</p>
+              <p class="warning">Keep WhatsApp Web open on this computer while monitoring. Endpoint locations identify infrastructure, not a person.</p>
+              <div class="button-row"><a class="button secondary" href="https://web.whatsapp.com" target="_blank" rel="noopener noreferrer">↗&nbsp; Open WhatsApp Web</a><button class="button primary" data-action="start-web">◌&nbsp; Start Web Monitor</button></div>
+              <div style="margin-top:10px">
+                <label style="font-size:13px;margin-right:6px">Media routing:</label>
+                <select id="routing-select" style="padding:6px 8px;font-size:13px">
+                  <option value="p2p">Peer-to-peer (P2P)</option>
+                  <option value="relay">Relayed (mask IP from peers)</option>
+                </select>
+                <small style="display:block;margin-top:6px;opacity:0.8">Choose to annotate captures as P2P or relayed for privacy testing.</small>
+              </div>
+            </article>
+            <article class="card upload-card">
+              <div class="card-heading"><span class="icon blue">⇧</span><div><h2>Upload PCAP</h2><p>Analyze a pre-captured packet file</p></div></div>
+              <label class="drop-zone" for="pcap-input"><span>⇧</span><strong>Drop .pcap file or click to browse</strong><small>PCAP, PCAPNG, or CAP · max. 100 MB</small></label><input id="pcap-input" type="file" accept=".pcap,.pcapng,.cap" hidden />
+            </article>
+            <article class="card">
+              <div class="card-heading"><span class="icon purple">⌕</span><div><h2>Manual IP Lookup</h2><p>Geolocate an IP address</p></div></div>
+              <div class="lookup"><input id="ip-input" placeholder="e.g. 8.8.8.8" /><button class="button secondary" id="lookup">Lookup</button></div>
+            </article>
+          </div>
+          <section id="monitor-panel" class="monitor hidden" aria-live="polite"></section>
+          <div class="demo"><button class="button secondary" id="demo">⌁&nbsp; Preview metadata layout</button><p>Uses sample records only; it does not access a WhatsApp account.</p></div>
+        </section>
+        <section id="map-panel" class="map-panel hidden">
+          <article class="map-card">
+            <h2>Network Infrastructure Map</h2>
+            <p>Map a captured or authorized endpoint IP. This does not track a WhatsApp account or person.</p>
+            <div class="map-controls">
+              <input id="map-ip" inputmode="numeric" placeholder="Authorized endpoint IP, e.g. 157.240.1.53" />
+              <button class="button primary" id="map-lookup">Locate endpoint</button>
+              <button class="button secondary" id="device-location">⌖ Use my device location</button>
+            </div>
+            <p class="map-consent">Uses this browser’s location permission. It does not locate WhatsApp contacts, phone numbers, or other devices.</p>
+            <div id="map-details"></div>
+            <div id="provider-results" class="provider-results"></div>
+            <div id="map-canvas" class="map-canvas"></div>
+          </article>
+        </section>
+        <section id="empty-panel" class="empty hidden"><h2 id="empty-title">Sessions</h2><p>Start an authorized capture or upload a PCAP to view results here.</p></section>
+        <footer>WhatsApp Forensic Analyzer v1.0 — Traditional Optics Mode — For Lawful Use Only</footer>
+      </main>
+    </div>
+
+    <dialog id="consent-modal"><form method="dialog"><div class="modal-icon">⚠</div><h2>Authorization Required</h2><p>Confirm that you have authority to monitor traffic on this computer and network.</p><label class="check"><input id="consent-check" type="checkbox" /> I have authorization and will use this only for lawful forensic analysis.</label><p style="font-size:13px;margin-top:8px;opacity:0.9">Keep WhatsApp Web open on this computer while monitoring. Endpoint locations identify infrastructure, not a person.</p><div class="modal-actions"><button class="button secondary" value="cancel">Cancel</button><button class="button primary" id="confirm-monitor" value="default" disabled>Start authorized monitor</button></div></form></dialog>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="app.js"></script>
+  </body>
+</html>
